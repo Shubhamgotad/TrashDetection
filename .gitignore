@@ -1,0 +1,29 @@
+
+# Virtual environments
+.venv_tf/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Jupyter
+.ipynb_checkpoints/
+
+# IDE
+.vscode/
+.idea/
+
+# Training outputs
+results/
+*.keras
+*.h5
+
+# Dataset
+TrashType_Image_Dataset/
+
+# Environment variables
+.env
+
+# OS files
+.DS_Store
+Thumbs.db
