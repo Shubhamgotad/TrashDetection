@@ -5,7 +5,8 @@ import numpy as np
 from PIL import Image, ImageOps, UnidentifiedImageError
 
 
-PROJECT_PATH = Path(__file__).resolve().parent
+# This archived utility lives two directories below the project root.
+PROJECT_PATH = Path(__file__).resolve().parents[2]
 MANIFEST_PATH = PROJECT_PATH / "data_split_manifest.csv"
 IMAGE_SIZE = (256, 192)  # Pillow uses (width, height).
 SPLIT_NAMES = ("Training", "Validation", "Testing")

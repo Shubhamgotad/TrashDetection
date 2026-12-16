@@ -1,0 +1,6 @@
+tensorflow==2.22.0
+numpy==2.5.5
+matplotlib==3.11.2
+scikit-learn==1.10.0
+# Used by the archived image exploration and preprocessing utilities.
+Pillow==13.0.0

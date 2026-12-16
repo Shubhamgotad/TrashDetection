@@ -1,0 +1,69 @@
+Validation loss: 0.5140
+Validation accuracy: 0.8391
+Macro average F1-score: 0.8116
+Weighted average F1-score: 0.8374
+
+              precision    recall  f1-score   support
+
+   cardboard     0.8769    0.9344    0.9048        61
+       glass     0.8205    0.8533    0.8366        75
+       metal     0.8154    0.8689    0.8413        61
+       paper     0.9231    0.8090    0.8623        89
+     plastic     0.7821    0.8472    0.8133        72
+       trash     0.7333    0.5238    0.6111        21
+
+    accuracy                         0.8391       379
+   macro avg     0.8252    0.8061    0.8116       379
+weighted avg     0.8407    0.8391    0.8374       379
+
+Confusion matrix (rows=true, columns=predicted):
+[
+  [
+    57,
+    1,
+    1,
+    2,
+    0,
+    0
+  ],
+  [
+    0,
+    64,
+    3,
+    0,
+    8,
+    0
+  ],
+  [
+    0,
+    4,
+    53,
+    1,
+    3,
+    0
+  ],
+  [
+    4,
+    1,
+    5,
+    72,
+    4,
+    3
+  ],
+  [
+    1,
+    7,
+    1,
+    1,
+    61,
+    1
+  ],
+  [
+    3,
+    1,
+    2,
+    2,
+    2,
+    11
+  ]
+]
