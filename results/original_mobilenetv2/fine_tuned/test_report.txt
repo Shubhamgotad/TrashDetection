@@ -1,0 +1,69 @@
+Test loss: 0.5377
+Test accuracy: 0.8474
+Macro average F1-score: 0.8336
+Weighted average F1-score: 0.8478
+
+              precision    recall  f1-score   support
+
+   cardboard     0.9423    0.8167    0.8750        60
+       glass     0.8267    0.8158    0.8212        76
+       metal     0.7971    0.8871    0.8397        62
+       paper     0.8587    0.8876    0.8729        89
+     plastic     0.8732    0.8493    0.8611        73
+       trash     0.7143    0.7500    0.7317        20
+
+    accuracy                         0.8474       380
+   macro avg     0.8354    0.8344    0.8336       380
+weighted avg     0.8506    0.8474    0.8478       380
+
+Confusion matrix (rows=true, columns=predicted):
+[
+  [
+    49,
+    0,
+    0,
+    9,
+    0,
+    2
+  ],
+  [
+    0,
+    62,
+    7,
+    1,
+    5,
+    1
+  ],
+  [
+    0,
+    5,
+    55,
+    1,
+    1,
+    0
+  ],
+  [
+    3,
+    0,
+    3,
+    79,
+    2,
+    2
+  ],
+  [
+    0,
+    8,
+    2,
+    0,
+    62,
+    1
+  ],
+  [
+    0,
+    0,
+    2,
+    2,
+    1,
+    15
+  ]
+]

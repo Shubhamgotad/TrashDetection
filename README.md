@@ -1,14 +1,29 @@
-# Intelligent Waste Classification System
+# WasteWise: Waste Image Classification with MobileNetV2
 
-An image-classification project for six waste categories, built with TensorFlow/Keras and transfer learning from ImageNet-pretrained MobileNetV2.
+WasteWise is an image-classification project that assigns a waste photograph to one of six material categories. It uses TensorFlow/Keras and an ImageNet-pretrained MobileNetV2, with a frozen-backbone classification-head stage followed by selective fine-tuning. A FastAPI endpoint and a small static frontend provide an optional prediction interface.
 
-## Project Overview
+This repository contains source code and selected, human-readable experiment evidence. Dataset images and trained model checkpoints are not included. See [data, attribution, and licensing](docs/data_and_licensing.md) before obtaining or using any data. No repository-wide software license is provided, so reuse rights for this project's code are not granted by this repository.
 
-The final workflow creates a stratified image manifest, prepares images lazily with `tf.data`, trains a frozen MobileNetV2 classification head, fine-tunes selected backbone layers, and reports performance using held-out validation and test datasets.
+## Classes
 
-## Categories and Dataset
+The six class IDs are fixed and shared by the data pipeline, models, manifests, and API:
 
-The six classes are cardboard, glass, metal, paper, plastic, and trash. The dataset contains 2,527 JPEG images at 512 x 384 pixels:
+| Class ID | Class |
+|---:|---|
+| 0 | cardboard |
+| 1 | glass |
+| 2 | metal |
+| 3 | paper |
+| 4 | plastic |
+| 5 | trash |
+
+`trash` is the residual category for items that do not clearly belong to the five recyclable material classes. It should not be interpreted as a catch-all for every organic, textile, or mixed-waste image.
+
+## Dataset and preprocessing
+
+### Original dataset
+
+The local original dataset contains 2,527 JPEG images at 512 × 384 pixels:
 
 | Class | Images |
 |---|---:|
@@ -18,39 +33,75 @@ The six classes are cardboard, glass, metal, paper, plastic, and trash. The data
 | paper | 594 |
 | plastic | 482 |
 | trash | 137 |
+| **Total** | **2,527** |
 
-Download the dataset separately and place it in `TrashType_Image_Dataset/` with one folder per class. The dataset is intentionally excluded from Git.
+The existing split has 1,768 training, 379 validation, and 380 test images. `data_split_manifest.csv` preserves the image-level assignments. The images must be obtained separately and placed under `TrashType_Image_Dataset/`, with one class folder per label. Dataset rights and attribution are not asserted here; check the upstream source before use or redistribution.
 
-The existing `data_split_manifest.csv` records the stratified 70/15/15 split (1,768 training, 379 validation, 380 testing images) with `random_state=42`. Keep the manifest in the project root. Run `data_preprocessing.py` only when intentionally regenerating the manifest; it overwrites the existing split assignments.
+### Dataset V2 supplemental experiment
 
-## Preprocessing
+Dataset V2 adds 871 supplemental candidates to the training split only, after excluding 11 audited same-class exact-duplicate entries. The retained candidates had no exact SHA-256 match against the original dataset or the locked 120-image external evaluation set. The original validation and test images and assignments are unchanged:
 
-`tensorflow_data_pipeline.py` reads the manifest, decodes JPEGs as RGB, resizes them to 256 x 192, normalizes pixels to `[0, 1]`, and builds separate batched TensorFlow datasets. Training scripts calculate class weights from training labels only. MobileNetV2's input rescaling is part of the model.
+| Split | Original images | Supplemental images | Dataset V2 total |
+|---|---:|---:|---:|
+| Training | 1,768 | 871 | 2,639 |
+| Validation | 379 | 0 | 379 |
+| Test | 380 | 0 | 380 |
 
-## MobileNetV2 Training
+The added training images are distributed as follows: cardboard 429, glass 47, metal 90, paper 96, plastic 209, and trash 0. This increases the training max-to-min class-count ratio from 4.33 to 7.41; the supplemental data adds no Trash examples. Source-folder labels remain provisional, and some image-level rights have not been independently established. The exact combined split manifest is provided at `dataset_v2/combined_split_manifest.csv`; corresponding source images are not.
 
-1. `train_mobilenetv2.py` loads ImageNet-pretrained MobileNetV2 with the backbone frozen and trains the classification head.
-2. `fine_tune_mobilenetv2.py` loads the Stage 1 best checkpoint, unfreezes eligible layers among the final 30 backbone layers, and keeps BatchNormalization layers frozen.
-3. Both stages use training-only balanced class weights and unweighted validation data. Checkpoints, histories, plots, and reports are written to separate results folders.
+### Image pipeline
 
-## Evaluation
+The TensorFlow pipeline decodes images as RGB, resizes them to 192 × 256 pixels (height × width), and converts pixel values to `float32` in `[0, 1]`. The MobileNetV2 model's rescaling layer maps inputs to `[-1, 1]`. Training class weights are calculated from training labels only. Validation and test data are built as separate splits.
 
-Validation reports are generated by `evaluate_validation_mobilenetv2.py` and `evaluate_validation_mobilenetv2_finetuned.py`. The final test report is generated by `evaluate_test_mobilenetv2_finetuned.py` after model selection.
+## Model and training workflow
 
-**Test-set note:** the test set was used in earlier model comparisons in this project. The reported final test metrics are therefore retrospective; for an unbiased future comparison, reserve a new untouched test set.
+1. `cnn_model_mobilenetv2.py` builds the six-output MobileNetV2 classifier using ImageNet weights.
+2. `train_mobilenetv2.py` trains the classification head while the base model is frozen.
+3. `fine_tune_mobilenetv2.py` starts from the best head-training checkpoint and fine-tunes eligible layers among the final 30 MobileNetV2 layers, keeping BatchNormalization layers frozen.
+4. Both stages use training-only class weights and use validation loss for early stopping and best-checkpoint selection.
+5. Evaluation scripts report validation or test performance. Test results are retrospective: this original test split was used in earlier project comparisons, so it is not an untouched benchmark for future model selection.
 
-Final fine-tuned test metrics:
+Dataset V2 has separate scripts and output paths; it does not change the original pipeline's default behavior:
 
-| Metric | Result |
-|---|---:|
-| Accuracy | 84.74% |
-| Macro F1-score | 83.36% |
-| Weighted F1-score | 84.78% |
-| Test loss | 0.5377 |
+- `tensorflow_data_pipeline_v2.py` and `verify_dataset_v2.py`
+- `train_mobilenetv2_v2.py` and `fine_tune_mobilenetv2_v2.py`
+- `evaluate_test_mobilenetv2_v2.py`
 
-## Environment Setup
+The V2 fine-tuning stage uses the same class mapping and preprocessing, unfreezes the final 30 base layers except BatchNormalization layers, and selects checkpoints on validation loss. The V2 test evaluator reads only the original test rows.
 
-The project was verified with Python 3.13.14. In PowerShell, from the project root:
+## Results
+
+### Original and Dataset V2 on the same local test split
+
+| Model | Test accuracy | Macro F1 | Weighted F1 | Test loss |
+|---|---:|---:|---:|---:|
+| Original fine-tuned MobileNetV2 | **84.74%** | 0.8336 | 0.8478 | 0.5377 |
+| Dataset V2 fine-tuned MobileNetV2 | **82.8947%** | 0.7960 | 0.8294 | 0.465015 |
+
+Dataset V2 is **1.85 percentage points lower in accuracy** on the same 380-image original test split. It did not improve test accuracy. V2 validation accuracy was 83.38% (macro F1 0.7946; weighted F1 0.8315), compared with 84.70% validation accuracy for the original fine-tuned model.
+
+Dataset V2 per-class test F1:
+
+| Class | Precision | Recall | F1 | Support |
+|---|---:|---:|---:|---:|
+| cardboard | 0.8793 | 0.8500 | 0.8644 | 60 |
+| glass | 0.8077 | 0.8289 | 0.8182 | 76 |
+| metal | 0.7432 | 0.8871 | 0.8088 | 62 |
+| paper | 0.8953 | 0.8652 | 0.8800 | 89 |
+| plastic | 0.8923 | 0.7945 | 0.8406 | 73 |
+| trash | 0.5789 | 0.5500 | 0.5641 | 20 |
+
+Paper has the strongest V2 test F1 in this evaluation; Trash has the weakest and is a key limitation. The V2 result is a descriptive comparison, not evidence that supplemental images improve generalization.
+
+### External RealWaste sample
+
+The original fine-tuned model achieved **51.67% accuracy on a separate 120-image RealWaste sample** (20 images per mapped class). This small, balanced external sample is not a universal real-world accuracy estimate. Its collection environment and label definitions differ from the local data; the mapping of RealWaste “Miscellaneous Trash” to WasteWise `trash` is not independently established as equivalent. No V2 model evaluation on this external set is reported here.
+
+Selected reports, confusion matrices, and plots are under [`results/`](results/). The external-sample context and class-wise analysis are in [`results/external_realwaste/`](results/external_realwaste/). Additional comparisons and limitations are documented in [model results and limitations](docs/model_results.md).
+
+## Setup on Windows PowerShell
+
+The recorded working environment used Python 3.13.14 and TensorFlow 2.22.0. From the repository root:
 
 ```powershell
 py -3.13 -m venv .venv_tf
@@ -59,10 +110,21 @@ python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
 ```
 
-Place the separately downloaded dataset as described above, then run the workflow in order:
+The repository does not include image datasets or model checkpoints. Obtain data from its source, follow its license and attribution terms, and place the original images in this layout:
+
+```text
+TrashType_Image_Dataset/
+|-- cardboard/
+|-- glass/
+|-- metal/
+|-- paper/
+|-- plastic/
+`-- trash/
+```
+
+Do not run `data_preprocessing.py` if you need to preserve the existing split: that script regenerates `data_split_manifest.csv`. With the original data and manifest present, run the original workflow:
 
 ```powershell
-python data_preprocessing.py
 python train_mobilenetv2.py
 python evaluate_validation_mobilenetv2.py
 python fine_tune_mobilenetv2.py
@@ -70,33 +132,63 @@ python evaluate_validation_mobilenetv2_finetuned.py
 python evaluate_test_mobilenetv2_finetuned.py
 ```
 
-The first command regenerates the manifest, so omit it when you want to retain the checked-in/current split exactly. Model checkpoints use the `.keras` format and are ignored by Git; publish them through Git LFS or a release if distribution is needed.
+For Dataset V2, the combined manifest and all referenced original and supplemental image paths must be present. The supplemental source images need to be obtained and arranged so the relative paths in the manifest resolve. V2 training creates new outputs in `results_mobilenetv2_v2/` and refuses to overwrite existing stage output directories:
 
-## Directory Structure
+```powershell
+python verify_dataset_v2.py
+python train_mobilenetv2_v2.py
+python fine_tune_mobilenetv2_v2.py
+python evaluate_test_mobilenetv2_v2.py
+```
+
+The verification command decodes the split images and checks counts, class mapping, and class distributions. The test command evaluates the saved V2 checkpoint on the original test split; it does not train or tune.
+
+### Optional API
+
+The FastAPI application loads the original fine-tuned checkpoint from `results_mobilenetv2_finetuned/best_model.keras`. Place that checkpoint locally before starting the API:
+
+```powershell
+python -m uvicorn api.main:app --host 127.0.0.1 --port 8000
+```
+
+Open `http://127.0.0.1:8000/docs` for the API documentation or `http://127.0.0.1:8000/app` for the static frontend. The checkpoint is intentionally excluded from Git.
+
+## Repository layout
 
 ```text
 TrashDetection/
-|-- archive/
-|   |-- experiments/
-|   |   |-- v1/
-|   |   |-- v2_v3/       # V3 uses cnn_model_v2.py
-|   |   |-- v4/
-|   |   `-- v5/
-|   `-- utilities/
-|-- results_mobilenetv2/
-|-- results_mobilenetv2_finetuned/
-|-- TrashType_Image_Dataset/  # downloaded separately; Git-ignored
-|-- cnn_model_mobilenetv2.py
-|-- data_preprocessing.py
+|-- api/                              # FastAPI backend
+|-- archive/                          # Historical experiment scripts and utilities
+|-- dataset_v2/
+|   |-- class_distribution.csv
+|   `-- combined_split_manifest.csv
+|-- docs/                             # Data, licensing, result, and limitation notes
+|-- frontend/                         # Static browser interface
+|-- results/
+|   |-- dataset_v2/                   # Selected V2 reports, plots, and matrices
+|   |-- external_realwaste/            # External-sample analysis
+|   `-- original_mobilenetv2/          # Selected original-model results
+|-- supplemental_datasets/            # Local-only source images; excluded from Git
+|-- TrashType_Image_Dataset/           # Local-only original images; excluded from Git
 |-- data_split_manifest.csv
-|-- evaluate_test_mobilenetv2_finetuned.py
-|-- evaluate_validation_mobilenetv2.py
-|-- evaluate_validation_mobilenetv2_finetuned.py
-|-- fine_tune_mobilenetv2.py
+|-- evaluate_test_mobilenetv2_v2.py
 |-- requirements.txt
 |-- tensorflow_data_pipeline.py
+|-- tensorflow_data_pipeline_v2.py
 |-- train_mobilenetv2.py
-`-- .gitignore
+|-- train_mobilenetv2_v2.py
+`-- verify_dataset_v2.py
 ```
 
-Archived experiment scripts are retained as historical evidence. Because they are no longer in the project root, run them with the project root on `PYTHONPATH` if you need to reproduce an older experiment. The final MobileNetV2 scripts remain in the root so their existing imports and paths continue to work.
+Model checkpoints, per-image prediction exports, downloaded datasets, archives, local environment files, and detailed candidate manifests are excluded from Git. Human-readable reports and plots remain eligible for tracking.
+
+## Limitations and future work
+
+- **Class imbalance:** the original dataset contains only 137 Trash images; Dataset V2 adds none and increases the training class-count ratio.
+- **Trash performance:** V2 test F1 is 0.5641, based on only 20 test images.
+- **Possible label noise:** supplemental labels are provisional folder-based labels; image-level rights and some label decisions remain pending.
+- **Domain shift:** the external RealWaste score is much lower than local test performance, but the sample is small and label mappings may differ.
+- **Overfitting:** training histories show a train/validation gap; the original and V2 test scores should be interpreted in the context of prior comparisons on this test split.
+- **Limited coverage:** image conditions, geography, capture devices, disposal settings, and class subtypes are not representative of all deployment environments.
+
+Future work should use rights-cleared, label-reviewed, domain-matched photographs, improve Trash coverage, and evaluate on a larger independently collected test set that remains untouched during model development.

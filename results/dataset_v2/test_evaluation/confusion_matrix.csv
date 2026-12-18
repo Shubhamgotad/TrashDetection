@@ -1,0 +1,7 @@
+true_label/predicted_label,cardboard,glass,metal,paper,plastic,trash
+cardboard,51,0,0,6,0,3
+glass,0,63,10,0,2,1
+metal,1,4,55,0,2,0
+paper,6,0,4,77,0,2
+plastic,0,10,3,0,58,2
+trash,0,1,2,3,3,11

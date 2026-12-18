@@ -1,0 +1,27 @@
+Checkpoint: results_mobilenetv2_v2/finetuned/best_model.keras (local; not included)
+Manifest: dataset_v2/combined_split_manifest.csv
+Evaluation date: 2026-12-18
+Test images: 380
+Test loss: 0.465015
+Test accuracy: 0.828947
+Correct predictions: 315
+Incorrect predictions: 65
+Macro precision: 0.799475
+Macro recall: 0.795956
+Macro F1-score: 0.796016
+Weighted precision: 0.833231
+Weighted recall: 0.828947
+Weighted F1-score: 0.829362
+
+              precision    recall  f1-score   support
+
+   cardboard     0.8793    0.8500    0.8644        60
+       glass     0.8077    0.8289    0.8182        76
+       metal     0.7432    0.8871    0.8088        62
+       paper     0.8953    0.8652    0.8800        89
+     plastic     0.8923    0.7945    0.8406        73
+       trash     0.5789    0.5500    0.5641        20
+
+    accuracy                         0.8289       380
+   macro avg     0.7995    0.7960    0.7960       380
+weighted avg     0.8332    0.8289    0.8294       380

@@ -1,0 +1,18 @@
+# Ranked Generalization Recommendations
+
+Expected benefit and cost are qualitative engineering estimates based on the observed failures, not measured outcomes.
+
+| Rank | Action | Expected benefit | Cost | Evidence / rationale |
+|---:|---|---|---|---|
+| 1 | Add label-reviewed, domain-matched images; preserve the current 120 RealWaste images as locked test data | Very high | High | External accuracy is 33.07 points below local test; Trash recall is 15% externally and the largest confusion is Trash->Metal (9/20). New target-like coverage addresses background, condition, composition and class diversity together. |
+| 2 | Audit and formalize the Trash taxonomy across local and RealWaste labels; include mixed/contaminated/unknown handling if the task requires it | High | Medium | Local Trash has 137 images and RealWaste Miscellaneous Trash is broad. Model class weighting cannot resolve label-boundary mismatch. Review before treating every external Trash error as an unambiguous mistake. |
+| 3 | Expand minority-class variety, prioritizing Trash and Glass, and ensure each added class spans backgrounds, lighting, orientation, scale and object condition | High | Medium-high | Trash is 5.4% of the source set (96 training images); external Glass recall is 30%. Class weights already increase Trash’s loss weight to about 3.07 but add no visual examples. |
+| 4 | Run controlled, domain-informed augmentation experiments after acquiring representative data: brightness/contrast/color, shadows, background clutter, occlusion and material damage | Medium-high | Low-medium | Current graph uses horizontal flip, rotation and zoom only. Visual inspection supports background/condition differences, but augmentation cannot substitute for correct labels or missing source-domain coverage. Test one augmentation family at a time. |
+| 5 | Use an independent, grouped target-domain validation/test protocol and report per-class confidence/error analysis | High for evidence quality; indirect model benefit | Medium | The local test set was used in earlier model comparisons; current RealWaste set has only 20/class and was used for analysis. Split by collection session/location and retain a final untouched set. |
+| 6 | Keep aspect-preserving padding as a diagnostic only; do not replace production preprocessing on current evidence | Low/negative observed aggregate benefit | Low | The prior A/B run fell from 51.67% to 49.17% accuracy and from 0.4980 to 0.4761 macro F1, despite small Paper and Trash recall gains. |
+
+## Next training experiment
+
+After the Trash label audit, run one controlled expanded-data experiment: add a source-diverse, label-reviewed target-like training set with additional Trash and Glass variety, keep the current 120 RealWaste images locked from training and selection, and use a separate target-domain validation group. Compare against the current recipe with architecture, preprocessing, schedule, and metrics held fixed. This is the highest-value next experiment because the largest observed failure is cross-source generalization, while the padding ablation did not improve aggregate performance.
+
+Do not use the current 120-image result to repeatedly tune preprocessing, augmentations, or thresholds and then present it as an untouched benchmark. Report local and target-domain metrics separately, with per-class recall and confusion counts. No retraining or modifications were performed as part of this recommendation.

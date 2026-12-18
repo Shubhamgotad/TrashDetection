@@ -1,0 +1,170 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f6f6f2">
+    <title>WasteWise | AI Waste Classifier</title>
+    <link rel="stylesheet" href="/app/style.css">
+    <script src="/app/script.js" defer></script>
+</head>
+<body>
+    <header class="site-header">
+        <a class="brand" href="/app/">
+            <span class="brand-icon">♻</span>
+            <span>WasteWise</span>
+        </a>
+        <span class="header-label">AI WASTE CLASSIFIER</span>
+    </header>
+
+    <main class="page">
+        <section class="intro">
+            <p class="eyebrow">INTELLIGENT WASTE CLASSIFICATION</p>
+            <h1>Know your waste.<br><span>Sort it better.</span></h1>
+            <p class="intro-text">
+                Identify waste materials using your camera or by uploading an image.
+            </p>
+        </section>
+
+        <section class="workspace">
+            <div class="section-heading">
+                <div>
+                    <h2>Classify an image</h2>
+                    <p>Choose how you want to provide your image.</p>
+                </div>
+                <span class="status-dot" id="apiStatus">
+                    Checking API...
+                </span>
+            </div>
+
+            <div class="input-card">
+                <div class="preview-area" id="previewArea">
+                    <div class="empty-state" id="emptyState">
+                        <div class="empty-icon">▧</div>
+                        <h3>Your image will appear here</h3>
+                        <p>Use your camera or select an image from your device.</p>
+                    </div>
+
+                    <img id="imagePreview" alt="Selected waste image" hidden>
+
+                    <video id="cameraPreview" autoplay playsinline hidden></video>
+
+                    <canvas id="captureCanvas" hidden></canvas>
+                </div>
+
+                <div class="camera-controls">
+                    <button class="button button-secondary" id="cameraButton">
+                        <span>◎</span> Open camera
+                    </button>
+
+                    <button class="button button-secondary" id="captureButton" hidden>
+                        Capture photo
+                    </button>
+
+                    <label class="button button-secondary upload-button" for="fileInput">
+                        <span>↑</span> Upload image
+                    </label>
+
+                    <input
+                        type="file"
+                        id="fileInput"
+                        accept="image/*"
+                        hidden
+                    >
+                </div>
+
+                <p class="helper-text" id="helperText">
+                    Supported image formats depend on your browser. Maximum size: 10 MB.
+                </p>
+
+                <button class="button button-primary" id="classifyButton" disabled>
+                    Classify waste
+                    <span>→</span>
+                </button>
+
+                <p class="message" id="message" role="status" aria-live="polite"></p>
+            </div>
+
+            <section class="result-card" id="resultCard" hidden>
+                <div class="result-heading">
+                    <div>
+                        <p class="eyebrow">ANALYSIS RESULT</p>
+                        <h2>Classification complete</h2>
+                    </div>
+                    <span class="result-check">✓</span>
+                </div>
+
+                <div class="prediction">
+                    <p class="result-label">Predicted category</p>
+                    <h3 id="predictedClass">—</h3>
+                    <p class="confidence-text">
+                        Model score: <strong id="confidence">—</strong>
+                    </p>
+                </div>
+
+                <div class="scores-section">
+                    <h3>Class scores</h3>
+                    <div id="scoresList"></div>
+                </div>
+
+                <p class="disclaimer">
+                    Scores are model outputs and may not represent calibrated probabilities.
+                    Predictions are limited to the six categories used during training.
+                </p>
+
+                <button class="button button-secondary new-classification-button"
+                        id="newClassificationButton">
+                    + New classification
+                </button>
+            </section>
+        </section>
+
+        <section class="history-section" aria-labelledby="historyHeading">
+            <div class="section-heading">
+                <div>
+                    <h2 id="historyHeading">Recent predictions</h2>
+                    <p>Your latest 10 classifications.</p>
+                </div>
+
+                <button class="button button-secondary clear-history-button"
+                        id="clearHistoryButton" type="button">
+                    Clear history
+                </button>
+            </div>
+
+            <div class="history-card" id="historyList" aria-live="polite">
+                <div class="history-empty" id="historyEmpty">
+                    <span aria-hidden="true">◷</span>
+                    <p>No predictions yet.</p>
+                    <small>Your classifications will appear here.</small>
+                </div>
+            </div>
+            <p class="history-status" id="historyStatus" role="status" aria-live="polite"></p>
+        </section>
+
+        <section class="categories">
+            <div class="section-heading">
+                <div>
+                    <h2>What can it identify?</h2>
+                    <p>The model supports six waste categories.</p>
+                </div>
+            </div>
+
+            <div class="category-grid">
+                <div class="category-item"><span>▤</span>Cardboard</div>
+                <div class="category-item"><span>◇</span>Glass</div>
+                <div class="category-item"><span>▱</span>Metal</div>
+                <div class="category-item"><span>▧</span>Paper</div>
+                <div class="category-item"><span>◈</span>Plastic</div>
+                <div class="category-item"><span>♲</span>Trash</div>
+            </div>
+        </section>
+
+        <footer>
+            <p>WasteWise · Intelligent Waste Classification System</p>
+            <p>Powered by TensorFlow and MobileNetV2</p>
+        </footer>
+    </main>
+</body>
+</html>
